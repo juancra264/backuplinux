@@ -27,8 +27,8 @@ source $SCRIPT_PATH/config.sh
 f_check_root() {
   # Function check user root
   if (($EUID == 0)); then
-    # If user is root, continue to function f_sub_main
-    f_sub_main
+    # If user is root, continue to the next function
+    continue   
   else
     # If user not is root, print message and exit script
     echo "${red}Please run this script as root !${reset}"
@@ -55,6 +55,7 @@ EOF
 
 f_sync_2_control2() {
   # Send Message to discord channel
+  backup_date=$(date +"%Y%m%d_%H%M%S")
   send_discord_msg "$backup_date - Sync started with $replica_server"
   # sync files to replica server:
   rsync -avP $home_path/homelab $replica_server:$home_path/
@@ -63,12 +64,14 @@ f_sync_2_control2() {
   rsync -avP $home_path/jraweb $replica_server:$home_path/
   rsync -avP $home_path/nettools $replica_server:$home_path/
   # Send Message to discord channel
+  backup_date=$(date +"%Y%m%d_%H%M%S")
   send_discord_msg "$backup_date - Sync done with $replica_server"
 }
 
 
 f_backup_2_tar_home(){
   # Take a Home backup
+  backup_date=$(date +"%Y%m%d_%H%M%S")
   send_discord_msg "$backup_date - tar home directory started"
 
   echo "${green} Taking the TAR backup from home${reset}"
@@ -89,14 +92,19 @@ f_backup_2_tar_home(){
   ## Cleaning the remote repo to just have the 30d files
   rclone delete $rclone_remote_tar --min-age 30d
 
+  backup_date=$(date +"%Y%m%d_%H%M%S")
   send_discord_msg "$backup_date - tar home directory done!"
 }
 
+
 f_rclone_sync_home(){
+  backup_date=$(date +"%Y%m%d_%H%M%S")
   send_discord_msg "$backup_date - syncing home directory starting"
   rclone -L sync $home_path $rclone_remote
+  backup_date=$(date +"%Y%m%d_%H%M%S")
   send_discord_msg "$backup_date - syncing home directory done!"
 }
+
 
 # #############################################################################
 # The sub main function, use to call neccessary functions of installation
@@ -108,15 +116,30 @@ f_sub_main() {
   sleep 1
 }
 
+
 # #############################################################################
 # The main function
 # #############################################################################
 f_main() {
-  # To check is the user is root:
+  ## To check is the user is root:
   # f_check_root
-  # If not need it go direct to the funtions
-  f_sub_main
+  ## If not need it go direct to the funtions
+  if command -v rsync >/dev/null 2>&1; then
+    if command -v rclone >/dev/null 2>&1; then
+      echo "All is installed."
+      f_sub_main
+    else
+      echo "rclone is not installed."
+      backup_date=$(date +"%Y%m%d_%H%M%S")
+      send_discord_msg "$backup_date - rclone is not installed"
+    fi
+  else
+    echo "rsync is not installed."
+    backup_date=$(date +"%Y%m%d_%H%M%S")
+    send_discord_msg "$backup_date - rsync is not installed"
+  fi
 }
+
 
 # Call the main function.
 f_main
