@@ -56,7 +56,7 @@ EOF
 f_sync_2_control2() {
   # Send Message to discord channel
   backup_date=$(date +"%Y%m%d_%H%M%S")
-  send_discord_msg "$backup_date - Sync started with $replica_server"
+  send_discord_msg "$backup_date - Sync from $server started with $replica_server"
   # sync files to replica server:
   rsync -avP $home_path/homelab $replica_server:$home_path/
   rsync -avP $home_path/cheat-sheets $replica_server:$home_path/
@@ -65,14 +65,14 @@ f_sync_2_control2() {
   rsync -avP $home_path/nettools $replica_server:$home_path/
   # Send Message to discord channel
   backup_date=$(date +"%Y%m%d_%H%M%S")
-  send_discord_msg "$backup_date - Sync done with $replica_server"
+  send_discord_msg "$backup_date - Sync done from $server with $replica_server"
 }
 
 
 f_backup_2_tar_home(){
   # Take a Home backup
   backup_date=$(date +"%Y%m%d_%H%M%S")
-  send_discord_msg "$backup_date - tar home directory started"
+  send_discord_msg "$backup_date - tar $server home directory started"
 
   echo "${green} Taking the TAR backup from home${reset}"
   tar -cpvzf $backup_tar \
@@ -93,16 +93,16 @@ f_backup_2_tar_home(){
   rclone delete $rclone_remote_tar --min-age 30d
 
   backup_date=$(date +"%Y%m%d_%H%M%S")
-  send_discord_msg "$backup_date - tar home directory done!"
+  send_discord_msg "$backup_date - tar $server home directory done!"
 }
 
 
 f_rclone_sync_home(){
   backup_date=$(date +"%Y%m%d_%H%M%S")
-  send_discord_msg "$backup_date - syncing home directory starting"
+  send_discord_msg "$backup_date - syncing $server home directory starting"
   rclone -L sync $home_path $rclone_remote
   backup_date=$(date +"%Y%m%d_%H%M%S")
-  send_discord_msg "$backup_date - syncing home directory done!"
+  send_discord_msg "$backup_date - syncing $server home directory done!"
 }
 
 
